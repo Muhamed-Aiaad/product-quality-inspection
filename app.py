@@ -3,7 +3,6 @@ import json
 import os
 
 import numpy as np
-import pandas as pd
 import streamlit as st
 from PIL import Image, UnidentifiedImageError
 
@@ -44,6 +43,13 @@ def verdict(p, threshold):
     if p <= LOW_BAND:
         return "OK", "#1b7f3b"
     return "SEND TO A HUMAN INSPECTOR", "#a05a00"
+
+
+def md_table(headers, rows):
+    line = "| " + " | ".join(headers) + " |"
+    sep = "|" + "|".join([" --- "] * len(headers)) + "|"
+    body = ["| " + " | ".join(str(c) for c in r) + " |" for r in rows]
+    return "\n".join([line, sep] + body)
 
 
 st.title("Product Quality Inspection")
@@ -101,18 +107,22 @@ else:
                     st.success("Below 0.30: the part is accepted.")
 
     if len(results) > 1:
-        table = pd.DataFrame(results)
-        st.dataframe(table, use_container_width=True)
-        st.download_button("Download results as CSV", table.to_csv(index=False).encode("utf-8"),
+        st.markdown(md_table(["File", "Defective probability", "Result"],
+                             [[r["file"], r["p_defective"], r["result"]] for r in results]))
+        csv = "file,p_defective,result\n" + "\n".join(
+            f'{r["file"]},{r["p_defective"]},{r["result"]}' for r in results)
+        st.download_button("Download results as CSV", csv.encode("utf-8"),
                            file_name="inspection_results.csv", mime="text/csv")
 
 st.divider()
 st.subheader("Model results on the test set")
 if os.path.exists("metrics.json"):
     m = json.load(open("metrics.json"))
-    table = pd.DataFrame([m["scratch"], m["mobilenet"]])[["model", "recall", "precision", "f1", "accuracy"]]
-    table.columns = ["Model", "Recall (defective)", "Precision", "F1", "Accuracy"]
-    st.table(table)
+    rows = []
+    for key in ("scratch", "mobilenet"):
+        d = m[key]
+        rows.append([d["model"], d["recall"], d["precision"], d["f1"], d["accuracy"]])
+    st.markdown(md_table(["Model", "Recall (defective)", "Precision", "F1", "Accuracy"], rows))
     st.caption(f"Test set: {m['test_size']} images the model never saw. Decision threshold: {m['threshold']}.")
 else:
     st.info("metrics.json not found. Run the notebook to generate it.")
