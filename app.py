@@ -126,3 +126,6 @@ if os.path.exists("metrics.json"):
     st.caption(f"Test set: {m['test_size']} images the model never saw. Decision threshold: {m['threshold']}.")
 else:
     st.info("metrics.json not found. Run the notebook to generate it.")
+
+st.divider()
+st.caption("Team: Mohamed Elsayed Abdelsalam Ayad · Ibrahim Mohamed Ibrahim Salem · Yousef Maher Mahmoud Yousef")
