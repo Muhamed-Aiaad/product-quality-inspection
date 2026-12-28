@@ -3,6 +3,12 @@
 NTI AI for Business — final project (Project 01).
 A photo of a cast part goes in; the app says OK or Defective and sends the doubtful ones to a human inspector.
 
+## Team
+
+- Mohamed Elsayed Abdelsalam Ayad
+- Ibrahim Mohamed Ibrahim Salem
+- Yousef Maher Mahmoud Yousef
+
 ## Files
 
 - `Product_Quality_Inspection.ipynb` — data, duplicate check, split, baseline CNN, MobileNetV2, metrics, error analysis, model export.
